@@ -18,6 +18,8 @@ export function CheckoutPage() {
   const [log, setLog] = useState<LogEntry[]>([]);
   const [paySent, setPaySent] = useState(false);
   const [error, setError] = useState("");
+  // The server no longer knows this hold (for example the data was cleared).
+  const [gone, setGone] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -26,7 +28,8 @@ export function CheckoutPage() {
       setDeadline(Date.now() + h.expiresInSeconds * 1000);
       setNow(Date.now());
     } catch (err) {
-      setError((err as ApiError).message);
+      if ((err as ApiError).status === 404) setGone(true);
+      else setError((err as ApiError).message);
     }
   }, [holdId]);
 
@@ -60,6 +63,10 @@ export function CheckoutPage() {
         },
       ]);
     } catch (err) {
+      if ((err as ApiError).status === 404) {
+        setGone(true);
+        return;
+      }
       setLog((l) => [...l, { id, label, ok: false, result: (err as ApiError).message }]);
     }
     await load();
@@ -75,11 +82,64 @@ export function CheckoutPage() {
     }
   }
 
+  if (gone) {
+    return (
+      <div className="layout checkout">
+        <section className="panel stage" aria-label="Booking not found">
+          <div className="panel-head">
+            <h1>Booking not found</h1>
+          </div>
+          <p className="alert" role="alert">
+            This booking no longer exists, so it can't be paid. Please choose a seat again.
+          </p>
+        </section>
+        <div className="panel summary">
+          <h2>Your ticket</h2>
+          <div className="ticket empty">
+            <p className="ticket-label">Seat</p>
+            <p className="ticket-seat">-</p>
+          </div>
+          <div className="spacer" />
+          <button type="button" className="primary" onClick={() => navigate("/")}>
+            Choose a seat again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Same outer layout as the loaded page, so there is no jump when the hold arrives.
   if (!hold) {
     return (
-      <div className="card">
-        <p role={error ? "alert" : undefined}>{error || "Loading your hold…"}</p>
-        <Link to="/">Back to seats</Link>
+      <div className="layout checkout">
+        <section className="panel stage" aria-label="Payment results">
+          <div className="panel-head">
+            <h1>Complete your booking</h1>
+            <Link to="/" className="back">
+              ← Back to seats
+            </Link>
+          </div>
+          {error ? (
+            <p className="alert" role="alert">
+              {error}
+            </p>
+          ) : (
+            <p className="hint loading-note" aria-live="polite">
+              Reserving your seat<span className="dots" aria-hidden="true" />
+            </p>
+          )}
+        </section>
+        <div className="panel summary" aria-hidden="true">
+          <h2>Your ticket</h2>
+          <div className="ticket empty">
+            <p className="ticket-label">Seat</p>
+            <p className="ticket-seat">-</p>
+          </div>
+          <div className="spacer" />
+          <button type="button" className="primary" disabled>
+            Pay
+          </button>
+        </div>
       </div>
     );
   }

@@ -161,6 +161,34 @@ a:focus-visible {
   gap: 14px;
   height: 100%;
 }
+/* Pages fade and rise slightly into place, so moving between them is smooth. */
+.layout {
+  animation: page-in 0.3s ease-out both;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+button,
+.seat,
+input {
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    opacity 0.15s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .layout {
+    animation: none;
+  }
+}
 .panel {
   display: flex;
   flex-direction: column;

@@ -174,7 +174,17 @@ export function SeatsPage() {
           </p>
         )}
         <button type="submit" className="primary" disabled={chosen === null || !name.trim() || submitting}>
-          {submitting ? "Reserving…" : chosen === null ? "Select a seat" : "Continue to payment"}
+          {submitting ? (
+            <>
+              Reserving<span className="dots" aria-hidden="true" />
+            </>
+          ) : chosen === null ? (
+            "Select a seat"
+          ) : !name.trim() ? (
+            "Enter your name to continue"
+          ) : (
+            "Continue to payment"
+          )}
         </button>
         <p className="hint">{data ? `Your seat is reserved for ${Math.round(data.holdTtlSeconds / 60)} minutes while you pay.` : ""}</p>
       </form>
