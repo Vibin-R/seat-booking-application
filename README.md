@@ -46,15 +46,15 @@ bun run test         # integration tests for all three rules (uses a separate se
 bun run typecheck
 ```
 
-## How the three rules are met
+## Rules Implemented
 
 ### Data model
 
-| table      | purpose                                                                 |
-| ---------- | ----------------------------------------------------------------------- |
-| `seats`    | the 100 seats                                                           |
+| table        | purpose                                                                                |
+| ------------ | -------------------------------------------------------------------------------------- |
+| `seats`    | the 100 seats                                                                          |
 | `holds`    | one row per hold attempt that won: `active` → `paid` / `expired` / `released` |
-| `payments` | one row per hold that was paid for (`succeeded` or `failed`)            |
+| `payments` | one row per hold that was paid for (`succeeded` or `failed`)                       |
 
 A seat has no status column. Its state is derived from `holds`: **booked** if it has a
 `paid` hold, **held** if it has an `active` hold that has not expired, otherwise **free**.
@@ -107,14 +107,14 @@ the expiry commits first and the payment fails. Never both.
 
 ## API
 
-| method & path       | body                     | responses                                                  |
-| ------------------- | ------------------------ | ---------------------------------------------------------- |
-| `GET /seats`        |                          | `200` all seats with `free` / `held` / `booked`            |
-| `POST /holds`       | `{ "seatId", "name" }`   | `201` hold · `409` seat taken                              |
-| `GET /holds/:id`    |                          | `200` hold · `404`                                         |
-| `DELETE /holds/:id` |                          | `204` released · `409` not active                          |
+| method & path         | body                       | responses                                                                                 |
+| --------------------- | -------------------------- | ----------------------------------------------------------------------------------------- |
+| `GET /seats`        |                            | `200` all seats with `free` / `held` / `booked`                                   |
+| `POST /holds`       | `{ "seatId", "name" }`   | `201` hold · `409` seat taken                                                        |
+| `GET /holds/:id`    |                            | `200` hold · `404`                                                                   |
+| `DELETE /holds/:id` |                            | `204` released · `409` not active                                                    |
 | `POST /payments`    | `{ "holdId", "amount" }` | `200` succeeded · `409` failed or different amount · `422` wrong price · `404` |
-| `GET /health`       |                          | `200` if the API can reach the database                    |
+| `GET /health`       |                            | `200` if the API can reach the database                                                 |
 
 Invalid input returns `400`. Errors look like `{ "error": "code", "message": "..." }`.
 
